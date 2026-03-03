@@ -1,4 +1,4 @@
-package com.dino.SB_BootCamp;
+package com.dino.SB_BootCamp.controller;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
