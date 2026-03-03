@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: SB_BootCamp
+  datasource:
+    url: jdbc:h2:mem:bootcamp
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
