@@ -1,84 +1,95 @@
 package com.dino.SB_BootCamp.service;
 
 import java.util.List;
+import java.util.logging.Logger;
 
 import org.springframework.stereotype.Service;
+
+import com.dino.SB_BootCamp.dto.CreateStudentRequest;
+import com.dino.SB_BootCamp.dto.StudentResponseDTO;
+import com.dino.SB_BootCamp.dto.UpdateStudentRequest;
 import com.dino.SB_BootCamp.model.Student;
 import com.dino.SB_BootCamp.repository.StudentRepository;
 
 @Service
 public class StudentService {
 
-    StudentRepository studentRepository;
+    private final StudentRepository studentRepository;
+    private final Logger logger = Logger.getLogger(StudentService.class.getName());
 
-    StudentService(StudentRepository studentRepository) {
+    public StudentService(StudentRepository studentRepository) {
         this.studentRepository = studentRepository;
     }
 
-    public List<Student> getAllStudents() {
-        return studentRepository.findAll();
+    public List<StudentResponseDTO> getAllStudents() {
+        logger.info("Fetching all students");
+        List<StudentResponseDTO> students = studentRepository.findAll().stream()
+                .map(this::convertToDTO)
+                .toList();
+        logger.info("Retrieved " + students.size() + " student(s)");
+        return students;
     }
 
-    public Student getStudentById(long id) {
-
-        return studentRepository.findById(id).orElse(null);
+    public StudentResponseDTO getStudentById(long id) {
+        logger.info("Fetching student with id: " + id);
+        return studentRepository.findById(id)
+                .map(student -> {
+                    logger.info("Student found with id: " + id);
+                    return convertToDTO(student);
+                })
+                .orElseThrow(() -> {
+                    logger.warning("Student not found with id: " + id);
+                    return new RuntimeException("Student not found with id: " + id);
+                });
     }
 
-    public String createStudent(Student student) {
+    public StudentResponseDTO createStudent(CreateStudentRequest request) {
+        logger.info("Creating student with email: " + request.getEmail());
 
-        // Validation: name and email are required
-        if (student.getName() == null || student.getName().isEmpty() ||
-                student.getEmail() == null || student.getEmail().isEmpty()) {
-            return "Student name and email cannot be empty";
-        }
-        if (!student.getEmail().contains("@")) {
-            return "Email must contain @";
-        }
+        Student savedStudent = studentRepository
+                .save(new Student(request.getName(), request.getEmail(), request.getPassword()));
 
-        // Force id to 0 to ensure it's treated as a new entity (not an update)
-        student.setId(0);
-
-        studentRepository.save(student);
-        return "Student created successfully.";
+        logger.info("Student created successfully with id: " + savedStudent.getId());
+        return convertToDTO(savedStudent);
     }
 
-    public String updateStudent(long id, Student studentDetails) {
-        Student existingStudent = studentRepository.findById(id).orElse(null);
+    public StudentResponseDTO updateStudent(long id, UpdateStudentRequest studentDetails) {
+        logger.info("Updating student with id: " + id);
+        Student existingStudent = studentRepository.findById(id)
+                .orElseThrow(() -> {
+                    logger.warning("Student not found with id: " + id);
+                    return new RuntimeException("Student not found with id: " + id);
+                });
 
-        if (existingStudent == null) {
-            return "Student not found.";
-        }
-
-        // Validation
-        if (studentDetails.getName() == null || studentDetails.getName().isEmpty() ||
-                studentDetails.getEmail() == null || studentDetails.getEmail().isEmpty()) {
-            System.err.println(studentDetails.getName());
-            System.err.println(studentDetails.getEmail());
-
-            return "Student name and email cannot be empty";
-        }
-        if (!studentDetails.getEmail().contains("@")) {
-            return "Email must contain @";
-        }
-
-        // Update fields
         existingStudent.setName(studentDetails.getName());
-        existingStudent.setEmail(studentDetails.getEmail());
+        existingStudent.setPassword(studentDetails.getPassword());
 
-        studentRepository.save(existingStudent);
-        return "Student updated successfully.";
+        logger.info("Student updated successfully with id: " + id);
+        return convertToDTO(studentRepository.save(existingStudent));
     }
 
     public String deleteStudent(long id) {
-        if (studentRepository.existsById(id)) {
-            studentRepository.deleteById(id);
-            return "Student deleted successfully.";
+        logger.info("Deleting student with id: " + id);
+        if (!studentRepository.existsById(id)) {
+            logger.warning("Student not found with id: " + id);
+            throw new RuntimeException("Student not found with id: " + id);
         }
-        return "Student not found.";
+        studentRepository.deleteById(id);
+        logger.info("Student deleted successfully with id: " + id);
+        return "Student deleted successfully.";
     }
 
-    public List<Student> searchByName(String name) {
-        return studentRepository.findByName(name);
+    public List<StudentResponseDTO> searchByName(String name) {
+        logger.info("Searching students by name: " + name);
+        List<StudentResponseDTO> results = studentRepository.findByName(name).stream()
+                .map(this::convertToDTO)
+                .toList();
+        logger.info("Found " + results.size() + " student(s) with name: " + name);
+        return results;
+    }
+
+    private StudentResponseDTO convertToDTO(Student student) {
+        return new StudentResponseDTO(student.getId(), student.getName(), student.getEmail());
     }
 
 }

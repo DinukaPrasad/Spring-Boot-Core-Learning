@@ -12,21 +12,24 @@ public class Student {
 
     private String name;
     private String email;
+    private String password;
 
     public Student() {
     }
 
     // Constructor for creating new students (without ID)
-    public Student(String name, String email) {
+    public Student(String name, String email, String password) {
         this.name = name;
         this.email = email;
+        this.password = password;
     }
 
     // Constructor with ID (for testing or updates)
-    public Student(long id, String name, String email) {
+    public Student(long id, String name, String email, String password) {
         this.id = id;
         this.name = name;
         this.email = email;
+        this.password = password;
     }
 
     public long getId() {
@@ -51,5 +54,13 @@ public class Student {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 }

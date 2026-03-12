@@ -1,37 +1,49 @@
 package com.dino.SB_BootCamp.controller;
 
 import org.springframework.web.bind.annotation.*;
-import com.dino.SB_BootCamp.service.StudentService;
 import java.util.List;
-import com.dino.SB_BootCamp.model.Student;
+import java.util.logging.Logger;
+
+import com.dino.SB_BootCamp.service.StudentService;
+
+import jakarta.validation.Valid;
+
+import com.dino.SB_BootCamp.dto.CreateStudentRequest;
+import com.dino.SB_BootCamp.dto.StudentResponseDTO;
+import com.dino.SB_BootCamp.dto.UpdateStudentRequest;
 
 @RestController
 @RequestMapping("/api/students")
 public class StudentController {
 
     private final StudentService studentService;
+    private final Logger logger = Logger.getLogger(StudentController.class.getName());
 
     public StudentController(StudentService studentService) {
         this.studentService = studentService;
     }
 
     @GetMapping
-    public List<Student> getAllStudents() {
+    public List<StudentResponseDTO> getAllStudents() {
+        logger.info("Fetching all students");
         return studentService.getAllStudents();
     }
 
     @PostMapping
-    public String createStudent(@RequestBody Student student) {
-        return studentService.createStudent(student);
+    public StudentResponseDTO createStudent(@Valid @RequestBody CreateStudentRequest request) {
+        logger.info("Creating new student");
+        return studentService.createStudent(request);
     }
 
     @PutMapping("/{id}")
-    public String updateStudent(@PathVariable long id, @RequestBody Student student) {
-        return studentService.updateStudent(id, student);
+    public StudentResponseDTO updateStudent(@PathVariable long id, @Valid @RequestBody UpdateStudentRequest request) {
+        logger.info("Updating student with ID: " + id);
+        return studentService.updateStudent(id, request);
     }
 
     @GetMapping("/{id}")
-    public Student getStudentById(@PathVariable long id) {
+    public StudentResponseDTO getStudentById(@PathVariable long id) {
+        logger.info("Fetching student with ID: " + id);
         return studentService.getStudentById(id);
     }
 
@@ -41,7 +53,7 @@ public class StudentController {
     }
 
     @GetMapping("/search")
-    public List<Student> searchStudents(@RequestParam String name) {
+    public List<StudentResponseDTO> searchStudents(@RequestParam String name) {
         return studentService.searchByName(name);
     }
 
