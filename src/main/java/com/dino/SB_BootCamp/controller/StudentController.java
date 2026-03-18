@@ -1,5 +1,6 @@
 package com.dino.SB_BootCamp.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.logging.Logger;
@@ -47,6 +48,7 @@ public class StudentController {
         return studentService.getStudentById(id);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public String deleteStudent(@PathVariable long id) {
         return studentService.deleteStudent(id);

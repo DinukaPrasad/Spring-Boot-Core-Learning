@@ -17,8 +17,14 @@ public class AuthService {
     public String login(LoginRequest request) {
 
         if ("admin".equals(request.getUsername()) && "password".equals(request.getPassword())) {
-            return jwtService.generateToken(request.getUsername());
-        } else {
+
+            return jwtService.generateToken(request.getUsername(), "ADMIN");
+        } else if ("user".equals(request.getUsername()) && "password".equals(request.getPassword())) {
+
+            return jwtService.generateToken(request.getUsername(), "USER");
+        }
+
+        else {
             return "Invalid username or password";
         }
     }

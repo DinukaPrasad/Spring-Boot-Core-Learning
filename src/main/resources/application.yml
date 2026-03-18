@@ -1,0 +1,94 @@
+# ============================================
+# Spring Boot Application Configuration
+# ============================================
+
+# Global application profile and metadata
+spring:
+  profiles:
+    active: dev
+
+  app:
+    name: SB_BootCamp
+    version: 1.0.0
+
+# JWT configuration shared by all profiles
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: ${JWT_EXPIRATION:3600000} # 1 hour in milliseconds
+
+---
+
+# ============================================
+# Development Profile Configuration
+# ============================================
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  # Database configuration for development
+  datasource:
+    url: jdbc:h2:mem:bootcamp
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  
+  # H2 Console settings for development database access
+  h2:
+    console:
+      enabled: true
+  
+  # JPA and Hibernate configuration
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  
+  # Development server port
+server:
+  port: 1999
+  
+  # Development logging levels
+logging:
+  level:
+    root: INFO
+    com.dino.SB_BootCamp: DEBUG
+
+---
+
+# ============================================
+# Production Profile Configuration
+# ============================================
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  # Database configuration for production
+  datasource:
+    url: jdbc:h2:mem:bootcamp
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  
+  # H2 Console settings for production
+  h2:
+    console:
+      enabled: true
+  
+  # JPA and Hibernate configuration
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  
+  # Production server port
+server:
+  port: 2020
+  
+  # Production logging levels
+logging:
+  level:
+    root: INFO
+    com.dino.SB_BootCamp: INFO
+
